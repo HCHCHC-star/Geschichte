@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Weimarer Republik & Weltwirtschaftskrise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn { transition: all 0.2s ease-in-out; }
+        .option-btn:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans text-gray-900">
+
+<div id="quiz-container" class="max-w-4xl mx-auto py-10 px-4">
+    <!-- Header -->
+    <header class="text-center mb-10">
+        <h1 class="text-4xl font-bold text-blue-900 mb-2">Weimarer Republik & Weltwirtschaftskrise</h1>
+        <p class="text-lg text-gray-600">Didaktisches Quiz für die Sekundarstufe II (NRW)</p>
+        <div class="mt-4 h-2 w-full bg-gray-300 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p id="progress-text" class="mt-2 text-sm font-semibold">Frage 1 von 25</p>
+    </header>
+
+    <!-- Quiz Card -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 mb-6 border-t-8 border-blue-900">
+        <div id="question-type" class="text-xs font-bold uppercase tracking-wider text-blue-500 mb-2">Globalverstehen</div>
+        <h2 id="question-text" class="text-2xl font-semibold mb-8 leading-tight text-gray-800">Frage wird geladen...</h2>
+        
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+            <!-- Buttons werden hier eingefügt -->
+        </div>
+    </div>
+
+    <!-- Feedback & Navigation -->
+    <div id="feedback" class="hidden rounded-xl p-6 mb-6 text-center font-medium"></div>
+    
+    <div class="flex justify-between items-center">
+        <div id="score-display" class="text-lg font-bold text-blue-900">Punkte: 0</div>
+        <button id="next-btn" class="hidden bg-blue-900 text-white px-8 py-4 rounded-xl text-lg font-bold shadow-lg hover:bg-blue-800 transition-colors">
+            Nächste Frage
+        </button>
+    </div>
+</div>
+
+<div id="result-screen" class="hidden max-w-4xl mx-auto py-20 px-4 text-center">
+    <h1 class="text-5xl font-extrabold text-blue-900 mb-6">Quiz beendet!</h1>
+    <p id="final-score" class="text-3xl mb-10 text-gray-700"></p>
+    <button onclick="location.reload()" class="bg-blue-900 text-white px-10 py-5 rounded-2xl text-xl font-bold shadow-2xl hover:bg-blue-800">
+        Quiz Neustarten
+    </button>
+</div>
+
+<script>
+    const quizData = [
+        // GLOBALVERSTEHEN (7)
+        { 
+            q: "Welche grundlegende Auswirkung hatte der Dawes-Plan von 1924 auf die Weimarer Republik?", 
+            a: ["Er ermöglichte eine wirtschaftliche Stabilisierung durch US-Kredite.", "Er beendete die Reparationszahlungen vollständig.", "Er führte zur sofortigen Räumung des Ruhrgebiets.", "Er verhinderte die Einführung der Reichsmark."],
+            type: "Globalverstehen"
+        },
+        { 
+            q: "Was war laut Kernlehrplan NRW ein zentraler Grund für das Scheitern der Weimarer Republik?", 
+            a: ["Die Multikausalität aus wirtschaftlicher Not und politischer Destabilisierung.", "Ausschließlich die Bestimmungen des Versailler Vertrags.", "Das Fehlen einer Nationalhymne.", "Die zu geringe Anzahl an Parteien im Reichstag."],
+            type: "Globalverstehen"
+        },
+        { 
+            q: "In welchem Zusammenhang standen wirtschaftliche Stabilität und Demokratieakzeptanz in Weimar?", 
+            a: ["Wirtschaftliche Krisen stärken antidemokratische Kräfte von rechts und links.", "Es gab keinen nachweisbaren Zusammenhang.", "Nur die Inflation, nicht aber die Deflation war politisch gefährlich.", "Krisen führten stets zu einer Stärkung der parlamentarischen Mitte."],
+            type: "Globalverstehen"
+        },
+        { 
+            q: "Was charakterisierte die Phase der 'Goldenen Zwanziger' (1924-1929)?", 
+            a: ["Relative politische Ruhe und ein wirtschaftlicher Aufschwung auf Pump.", "Eine Zeit ohne Arbeitslosigkeit und soziale Not.", "Die endgültige Versöhnung mit allen Siegermächten.", "Ein Verbot aller extremistischen Parteien."],
+            type: "Globalverstehen"
+        },
+        { 
+            q: "Welches übergeordnete Ziel verfolgte Heinrich Brüning mit seiner Deflationspolitik?", 
+            a: ["Sanierung des Haushalts und das Ende der Reparationen durch Nachweis der Zahlungsunfähigkeit.", "Ankurbelung des Konsums durch staatliche Investitionsprogramme.", "Sofortige Senkung der Arbeitslosenzahlen durch Arbeitsbeschaffung.", "Einführung einer neuen Währung nach dem Vorbild des US-Dollars."],
+            type: "Globalverstehen"
+        },
+        { 
+            q: "Wie wirkte sich der New Yorker Börsencrash 1929 global aus?", 
+            a: ["Er löste eine Kettenreaktion durch den Abzug internationaler Kredite aus.", "Er beschränkte sich ausschließlich auf den amerikanischen Binnenmarkt.", "Er führte zu einer sofortigen Senkung aller Welthandelszölle.", "Er stärkte die europäische Wirtschaft durch den Wegfall der US-Konkurrenz."],
+            type: "Globalverstehen"
+        },
+        { 
+            q: "Was war die politische Folge der Weltwirtschaftskrise ab 1930 in Deutschland?", 
+            a: ["Der Übergang zu Präsidialkabinetten ohne parlamentarische Mehrheit.", "Eine stabile Große Koalition unter Führung der SPD.", "Die sofortige Auflösung der NSDAP durch den Reichspräsidenten.", "Die Einführung des Frauenwahlrechts."],
+            type: "Globalverstehen"
+        },
+
+        // DETAILVERSTEHEN (7)
+        { 
+            q: "Wann genau trat der Achtstundentag in Deutschland erstmals gesetzlich in Kraft?", 
+            a: ["Am 23. November 1918.", "Mit dem Versailler Vertrag 1919.", "Erst nach der Hyperinflation 1924.", "Im Zuge des Dawes-Plans."],
+            type: "Detailverstehen"
+        },
+        { 
+            q: "Wie hoch war der offizielle Tauschkurs der Papiermark zur neuen Rentenmark im November 1923?", 
+            a: ["1 Billion zu 1.", "1 Million zu 1.", "1.000 zu 1.", "10 zu 1."],
+            type: "Detailverstehen"
+        },
+        { 
+            q: "Wie viele Arbeitslose wurden auf dem Höhepunkt der Krise im Februar 1932 in Deutschland registriert?", 
+            a: ["Über 6 Millionen.", "Ca. 3 Millionen.", "Genau 1 Million.", "Über 10 Millionen."],
+            type: "Detailverstehen"
+        },
+        { 
+            q: "Welches Gesetz verpflichtete Unternehmen ab 20 Mitarbeitern zur Wahl von Arbeitnehmervertretern?", 
+            a: ["Das Betriebsrätegesetz von 1920.", "Das Arbeitslosenversicherungsgesetz von 1927.", "Die Weimarer Reichsverfassung.", "Das Ermächtigungsgesetz."],
+            type: "Detailverstehen"
+        },
+        { 
+            q: "Wer wurde 1930 Reichskanzler und markiert den Beginn der Präsidialkabinette?", 
+            a: ["Heinrich Brüning.", "Gustav Stresemann.", "Friedrich Ebert.", "Kurt von Schleicher."],
+            type: "Detailverstehen"
+        },
+        { 
+            q: "Um wie viel Prozent sank die deutsche Industrieproduktion zwischen 1928 und 1932?", 
+            a: ["Um ca. 43 %.", "Um ca. 10 %.", "Um fast 90 %.", "Gar nicht, sie stagnierte nur."],
+            type: "Detailverstehen"
+        },
+        { 
+            q: "Welche Institution wurde 1927 als Vorläuferin der Bundesagentur für Arbeit gegründet?", 
+            a: ["Reichsanstalt für Arbeitsvermittlung und Arbeitslosenversicherung.", "Deutsche Rentenbank.", "Reichswirtschaftsrat.", "Zentralarbeitsgemeinschaft."],
+            type: "Detailverstehen"
+        },
+
+        // INTERFERIERENDES VERSTEHEN (9)
+        { 
+            q: "Warum bezeichnete Brüning sein Scheitern später als 'hundert Meter vor dem Ziel'?", 
+            a: ["Weil die Reparationen kurz nach seinem Sturz faktisch endeten.", "Weil er kurz vor dem Sieg gegen Hitler stand.", "Weil er die Arbeitslosigkeit bereits halbiert hatte.", "Weil er den Young-Plan erfolgreich verhindert hatte."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Inwiefern war die deutsche Wirtschaft nach 1924 'auf Sand gebaut'?", 
+            a: ["Die Stabilisierung beruhte auf kurzfristigen, jederzeit kündbaren US-Krediten.", "Es gab keine industrielle Basis mehr.", "Der Staat hatte keine Steuerhoheit.", "Die Goldreserven wurden nach Frankreich verschifft."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Welches psychologische Moment erklärt die Akzeptanz der Rentenmark trotz fehlender Golddeckung?", 
+            a: ["Die strikte Mengenbegrenzung schuf Vertrauen in die Stabilität.", "Die Bevölkerung wurde per Notverordnung gezwungen.", "Jeder Bürger erhielt 100 Mark geschenkt.", "Die USA garantierten den Wert persönlich."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Wieso verschärfte Brünings Sparpolitik die Krise, statt sie zu lösen?", 
+            a: ["Sie drosselte die Nachfrage und verstärkte die Deflationsspirale.", "Sie erhöhte die Staatsausgaben ins Unermessliche.", "Sie führte zu einer erneuten Hyperinflation.", "Sie begünstigte ausschließlich die Gewerkschaften."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Was bedeutete der Ausdruck 'stempeln gehen' im Alltag der Weimarer Bürger?", 
+            a: ["Den regelmäßigen Gang zum Arbeitsamt für die Unterstützung.", "Das Entwerten von Briefmarken in der Post.", "Den Besuch von Tanzpalästen in Berlin.", "Die Stimmabgabe bei den zahlreichen Wahlen."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Warum profitierte die NSDAP besonders stark von der Weltwirtschaftskrise?", 
+            a: ["Sie nutzte die soziale Verzweiflung für radikale Heilsversprechen.", "Sie war die einzige Partei mit einem ökonomischen Fachkonzept.", "Sie verhinderte aktiv den Abzug der US-Kredite.", "Sie wurde von den Alliierten als Krisenmanager unterstützt."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Welche Rolle spielten die Reparationen in Brünings Kalkül gegenüber den Siegermächten?", 
+            a: ["Das Elend im Land sollte die Unmöglichkeit weiterer Zahlungen beweisen.", "Er wollte die Reparationen durch Mehreinnahmen schneller tilgen.", "Er ignorierte sie völlig, um den Haushalt zu sanieren.", "Er hoffte auf eine Zusammenlegung mit den Kriegsschulden der USA."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Wie lässt sich die Stellung der Frau in der Weimarer Arbeitswelt bewerten?", 
+            a: ["Rechtliche Gleichstellung traf auf fortbestehende traditionelle Rollenbilder.", "Vollständige ökonomische Unabhängigkeit für alle Frauen.", "Frauen wurden konsequent aus allen akademischen Berufen verbannt.", "Frauen erhielten bei gleicher Arbeit höhere Löhne als Männer."],
+            type: "Interferenzverstehen"
+        },
+        { 
+            q: "Welche langfristige Lehre zog die Bundesrepublik aus dem Scheitern Weimars?", 
+            a: ["Die Etablierung einer Sozialen Marktwirtschaft zur Krisenprävention.", "Das Verbot aller staatlichen Sparmaßnahmen.", "Die Abschaffung des Amtes des Reichskanzlers.", "Die Bindung der Währung an den Goldstandard."],
+            type: "Interferenzverstehen"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let canAnswer = true;
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const nextBtn = document.getElementById("next-btn");
+    const feedback = document.getElementById("feedback");
+    const scoreDisplay = document.getElementById("score-display");
+    const progressBar = document.getElementById("progress-bar");
+    const progressText = document.getElementById("progress-text");
+    const questionType = document.getElementById("question-type");
+
+    function loadQuestion() {
+        canAnswer = true;
+        nextBtn.classList.add("hidden");
+        feedback.classList.add("hidden");
+        
+        const data = quizData[currentQuestion];
+        questionText.innerText = data.q;
+        questionType.innerText = data.type;
+        
+        // Update Progress
+        const percent = ((currentQuestion) / quizData.length) * 100;
+        progressBar.style.width = percent + "%";
+        progressText.innerText = `Frage ${currentQuestion + 1} von ${quizData.length}`;
+
+        // Options mischen
+        const options = [...data.a];
+        const correct = options;
+        options.sort(() => Math.random() - 0.5);
+
+        optionsContainer.innerHTML = "";
+        options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.innerText = opt;
+            btn.className = "option-btn w-full text-left p-5 rounded-xl border-2 border-gray-200 bg-gray-50 text-lg font-semibold hover:border-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-200";
+            btn.onclick = () => checkAnswer(opt, correct, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, correct, btn) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        if (selected === correct) {
+            score++;
+            btn.classList.replace("bg-gray-50", "bg-green-100");
+            btn.classList.replace("border-gray-200", "border-green-600");
+            showFeedback("Richtig! Gut gemacht.", "bg-green-100 text-green-800");
+        } else {
+            btn.classList.replace("bg-gray-50", "bg-red-100");
+            btn.classList.replace("border-gray-200", "border-red-600");
+            showFeedback(`Falsch. Die richtige Antwort ist: ${correct}`, "bg-red-100 text-red-800");
+        }
+
+        scoreDisplay.innerText = `Punkte: ${score}`;
+        nextBtn.classList.remove("hidden");
+    }
+
+    function showFeedback(text, classes) {
+        feedback.innerText = text;
+        feedback.className = `rounded-xl p-6 mb-6 text-center font-bold ${classes}`;
+        feedback.classList.remove("hidden");
+    }
+
+    nextBtn.onclick = () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    };
+
+    function showResults() {
+        document.getElementById("quiz-container").classList.add("hidden");
+        const screen = document.getElementById("result-screen");
+        screen.classList.remove("hidden");
+        const percentage = Math.round((score / quizData.length) * 100);
+        document.getElementById("final-score").innerText = `Du hast ${score} von ${quizData.length} Fragen richtig beantwortet (${percentage}%).`;
+    }
+
+    loadQuestion();
+</script>
+</body>
+</html>
